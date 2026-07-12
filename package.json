@@ -1,0 +1,21 @@
+{
+  "name": "zmei-vk-miniapp",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "bundle:hosting": "node ./scripts/bundle-hosting.mjs",
+    "bundle:ok": "node ./scripts/bundle-ok.mjs",
+    "deploy:github": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy-github.ps1",
+    "deploy": "npm run bundle:hosting && vk-miniapps-deploy",
+    "deploy:gui": "node ./tools/deploy-gui/server.mjs"
+  },
+  "devDependencies": {
+    "@vkontakte/vk-bridge": "^3.0.2",
+    "@vkontakte/vk-miniapps-deploy": "^1.0.2",
+    "vite": "^7.0.0"
+  }
+}
