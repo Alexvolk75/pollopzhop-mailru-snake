@@ -26,7 +26,8 @@ body{
 }
 
 body.vk-ads-pending .app,
-body.vk-ads-pending .bannerSpacer{
+body.vk-ads-pending .bannerSpacer,
+body.mail-ads-pending .app{
   visibility: hidden;
   pointer-events: none;
 }

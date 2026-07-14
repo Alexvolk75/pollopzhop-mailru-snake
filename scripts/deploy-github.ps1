@@ -1,5 +1,5 @@
 ﻿# One-time: gh auth login
-# Then run: powershell -ExecutionPolicy Bypass -File .\scripts\deploy-github.ps1
+# Then run: npm run deploy:github
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) {
   gh auth login -h github.com -p https -w
 }
 
-$repoName = "zmei-textured-ok-game"
+$repoName = "pollopzhop-mailru-snake"
 $owner = (gh api user -q .login)
 $remote = "https://github.com/$owner/$repoName.git"
 
@@ -28,17 +28,33 @@ if (-not (Test-Path ".git")) {
   git init -b main
 }
 
-gh repo view "$owner/$repoName" 2>$null
-if ($LASTEXITCODE -ne 0) {
-  gh repo create $repoName --public --source=. --remote=origin --description "OK HTML5 textured snake game (FAPI ads)"
-} elseif (-not (git remote get-url origin 2>$null)) {
-  git remote add origin $remote
+$repoExists = $false
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
+gh repo view "$owner/$repoName" 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) { $repoExists = $true }
+$ErrorActionPreference = $prevEap
+
+if (-not $repoExists) {
+  if (git remote get-url origin 2>$null) {
+    git remote set-url origin $remote
+    gh repo create $repoName --public --description "Mail.ru My World HTML5 snake game (JS API ads)"
+  } else {
+    gh repo create $repoName --public --source=. --remote=origin --description "Mail.ru My World HTML5 snake game (JS API ads)"
+  }
+} else {
+  $cur = git remote get-url origin 2>$null
+  if ($cur -ne $remote) {
+    git remote set-url origin $remote
+  }
 }
+
+node ./scripts/bundle-mail.mjs
 
 git add -A
 git diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
-  git commit -m "OK FAPI game: GitHub Pages deploy"
+  git commit -m "Mail.ru game: GitHub Pages deploy"
 }
 
 git push -u origin main
@@ -51,6 +67,10 @@ if (-not $url) { $url = "https://$owner.github.io/$repoName/" }
 Write-Host ""
 Write-Host "GitHub Pages URL: $url"
 Write-Host ""
-Write-Host "Next: paste this URL in apiok.ru/dev -> your game -> Settings (Web + Mobile)"
-Write-Host "Open game: https://ok.ru/game/YOUR_OK_APP_ID"
-
+Write-Host "Next steps in api.mail.ru -> pollopzhop (791969):"
+Write-Host "  1. Settings iFrame -> URL: $url"
+Write-Host "  2. Publication -> submit for moderation"
+Write-Host "  3. Billing/Ads -> enable monetization"
+Write-Host "  4. cashout.vk.com -> add app -> Reklama MoyMir"
+Write-Host ""
+Write-Host "Open in My World: https://my.mail.ru/apps/791969"

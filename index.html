@@ -4,19 +4,20 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0b1020" />
-    <title>Змей</title>
+    <title>Змей — Мой Мир</title>
     <link rel="stylesheet" href="./styles.css" />
-    <script src="./vendor/vk-bridge.min.js"></script>
-    <script src="./vk-ads-entry.js"></script>
+    <script src="https://connect.mail.ru/js/loader.js"></script>
+    <script src="./game-config.js"></script>
+    <script src="./mailru-ads-entry.js"></script>
   </head>
-  <body class="vk-ads-pending">
+  <body class="mail-ads-pending">
     <div class="app">
       <header class="topbar">
         <div class="brand">
           <div class="logo" aria-hidden="true"></div>
           <div class="titles">
             <div class="title">Змей</div>
-            <div class="subtitle" id="subtitle">Текстурная змейка</div>
+            <div class="subtitle" id="subtitle">Мой Мир · Mail.ru</div>
           </div>
         </div>
         <div class="stats">
@@ -78,17 +79,15 @@
           <div class="adPanel__row">
             <button type="button" class="chip chip--ad" id="btnAdInterstitial">Межстраничная</button>
             <button type="button" class="chip chip--ad" id="btnAdReward">Видео</button>
-            <button type="button" class="chip chip--ad" id="btnAdBanner">Баннер</button>
           </div>
           <div id="adLog" class="adPanel__log" aria-live="polite"></div>
         </section>
       </main>
     </div>
 
-    <div class="bannerSpacer" id="bannerSpacer" aria-hidden="true"></div>
     <div id="adStatus" class="adStatus adStatus--wait" role="status">Реклама: ожидание…</div>
 
-    <script defer src="./vk-bridge.js"></script>
+    <script defer src="./mailru-bridge.js"></script>
     <script defer src="./game.js"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  "name": "zmei-vk-miniapp",
+  "name": "zmei-mailru-game",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,6 +9,7 @@
     "preview": "vite preview --host",
     "bundle:hosting": "node ./scripts/bundle-hosting.mjs",
     "bundle:ok": "node ./scripts/bundle-ok.mjs",
+    "bundle:mail": "node ./scripts/bundle-mail.mjs",
     "deploy:github": "powershell -ExecutionPolicy Bypass -File ./scripts/deploy-github.ps1",
     "deploy": "npm run bundle:hosting && vk-miniapps-deploy",
     "deploy:gui": "node ./tools/deploy-gui/server.mjs"

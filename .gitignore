@@ -1,6 +1,7 @@
 node_modules/
 hosting-build/
 ok-build/
+mail-build/
 deploy-out.txt
 deploy-log.txt
 upload-debug.log

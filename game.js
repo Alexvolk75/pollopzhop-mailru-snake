@@ -1,4 +1,4 @@
-/* global VKMini */
+/* global MailMini */
 (() => {
   const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById("game"));
   const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext("2d"));
@@ -22,7 +22,6 @@
     adLog: document.getElementById("adLog"),
     btnAdInterstitial: document.getElementById("btnAdInterstitial"),
     btnAdReward: document.getElementById("btnAdReward"),
-    btnAdBanner: document.getElementById("btnAdBanner"),
   };
 
   const GRID = 24;
@@ -594,10 +593,7 @@
   })();
 
   function formatAdDebug(entry) {
-    var env = entry?.env || window.__vkAdEnv || {};
-    var pf = env.app === "ok" ? "OK" : env.app === "vk" ? "VK" : "";
-    var pl = env.platform ? " · " + env.platform : "";
-    var head = pf ? pf + pl + " · " : "";
+    var head = "Мой Мир · ";
 
     if (!entry) return head + "Реклама: нет данных";
     if (entry.status === "done") {
@@ -633,7 +629,7 @@
   }
 
   async function runAdAction(fn, label) {
-    const ads = window.__vkAds;
+    const ads = window.__mailAds;
     if (!ads || typeof fn !== "function") {
       setAdStatusUi("Реклама: API не готов", "fail");
       return;
@@ -644,42 +640,41 @@
       const ok = data?.result !== false;
       setAdStatusUi(label + (ok ? ": OK" : ": result=false"), ok ? "ok" : "fail");
     } catch (e) {
-      const text = e?.error_data?.error_reason || e?.message || "ошибка";
+      const text = e?.status || e?.message || "ошибка";
       setAdStatusUi(label + ": " + text, "fail");
     }
   }
 
   function setupAdButtons() {
     ui.btnAdInterstitial?.addEventListener("click", () =>
-      void runAdAction(window.__vkAds?.showInterstitial, "Межстраничная")
+      void runAdAction(window.__mailAds?.showInterstitial, "Межстраничная")
     );
-    ui.btnAdReward?.addEventListener("click", () => void runAdAction(window.__vkAds?.showReward, "Видео"));
-    ui.btnAdBanner?.addEventListener("click", () => void runAdAction(window.__vkAds?.showBanner, "Баннер"));
+    ui.btnAdReward?.addEventListener("click", () => void runAdAction(window.__mailAds?.showReward, "Видео"));
   }
 
   async function retryEntryAd() {
-    window.__vkAdsDone = false;
-    if (typeof window.__vkRunEntryAd === "function") {
-      window.__vkRunEntryAd();
+    window.__mailAdsDone = false;
+    if (typeof window.__mailRunEntryAd === "function") {
+      window.__mailRunEntryAd();
       await waitEntryAd();
-      showAdDebug(window.__vkEntryAd);
+      showAdDebug(window.__mailEntryAd);
       return;
     }
-    if (!window.VKMini?.showAd) return;
+    if (!window.MailMini?.showAd) return;
     setAdStatusUi("Реклама: повторный показ…", "wait");
     if (ui.btnAdRetry) ui.btnAdRetry.hidden = true;
-    const res = await window.VKMini.showAd({ format: "interstitial" });
+    const res = await window.MailMini.showAd({ format: "interstitial" });
     const entry = res?.ok
       ? { status: "done", result: true, data: res.data }
-      : { status: "error", error: res, parsed: { text: res?.reason || "showAd failed", code: res?.error_code } };
-    window.__vkEntryAd = entry;
+      : { status: "error", error: res, parsed: { text: res?.reason || "showAd failed" } };
+    window.__mailEntryAd = entry;
     showAdDebug(entry);
   }
 
   function waitEntryAd() {
-    if (window.__vkAdsDone) return Promise.resolve(window.__vkEntryAd);
+    if (window.__mailAdsDone) return Promise.resolve(window.__mailEntryAd);
     return new Promise((resolve) => {
-      window.addEventListener("vk-ads-done", () => resolve(window.__vkEntryAd), { once: true });
+      window.addEventListener("mail-ads-done", () => resolve(window.__mailEntryAd), { once: true });
     });
   }
 
@@ -819,7 +814,7 @@
       const best = storage.getBest();
       const text = `Мой рекорд в игре «Змей»: ${best}. Попробуешь побить?`;
       try {
-        const res = await (window.VKMini?.share ? window.VKMini.share(text) : null);
+        const res = await (window.MailMini?.share ? window.MailMini.share(text) : null);
         if (!res?.ok) {
           alert("Не получилось поделиться автоматически. Скопируй текст:\n\n" + text);
         } else if (res.method === "clipboard") {
@@ -841,7 +836,7 @@
     fitCanvas();
 
     await waitEntryAd();
-    showAdDebug(window.__vkEntryAd);
+    showAdDebug(window.__mailEntryAd);
     game.start();
   }
 
